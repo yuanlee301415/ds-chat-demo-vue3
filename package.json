@@ -1,7 +1,7 @@
 {
-  "name": "naive-ui-template",
-  "version": "0.3.0",
-  "description": "Vue3/TypeScript/NaiveUI/UnoCSS Template",
+  "name": "ds-chat-demo-vue3",
+  "version": "0.0.0",
+  "description": "DeepSeek [chat-demo@v0.1.1] Vue3 + TS 版本",
   "type": "module",
   "private": true,
   "scripts": {
@@ -20,7 +20,7 @@
     "test:unit": "vitest",
     "test:unit:run": "vitest run",
     "check": "pnpm lint:check && pnpm type-check && pnpm test:unit:run",
-    "server": "pnpm exec json-server server/db.json5 --port 3001",
+    "server": "pnpm exec json-server server/db.json5 --port 5001",
     "ver": "tsx build/scripts/update-internal-version.ts",
     "prepare": "simple-git-hooks"
   },
@@ -86,6 +86,6 @@
     "pnpm": ">=11"
   },
   "repository": {
-    "url": "https://github.com/yuanlee301415/NaiveUI-Template"
+    "url": "https://github.com/yuanlee301415/ds-chat-demo-vue3"
   }
 }
