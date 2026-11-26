@@ -4,6 +4,16 @@ Sidebar
 <script setup lang="ts">
 import SvgIcon from '@/components/SvgIcon/index.vue'
 import SessionList from '@/components/SessionList/index.vue'
+import { groupSessions } from '@/servers/chat/sessionGroups.ts'
+import { useChatStore } from '@/stores/modules/chat.ts'
+
+const chatStore = useChatStore()
+
+/** 分组基准时间；跨午夜或窗口重新聚焦时刷新。 */
+const now = ref(Date.now())
+
+/** 按更新时间分组；入参已由 session store 排序。 */
+const groups = computed(() => groupSessions(chatStore.sessions, now.value))
 
 function handleNewChat() {}
 </script>
@@ -34,6 +44,7 @@ function handleNewChat() {}
     </n-button>
 
     <div class="list-wrap">
+      <pre>{{ groups }}</pre>
       <SessionList />
     </div>
 
