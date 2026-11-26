@@ -20,7 +20,6 @@
     "test:unit": "vitest",
     "test:unit:run": "vitest run",
     "check": "pnpm lint:check && pnpm type-check && pnpm test:unit:run",
-    "server": "pnpm exec json-server server/db.json5 --port 5001",
     "ver": "tsx build/scripts/update-internal-version.ts",
     "prepare": "simple-git-hooks"
   },
@@ -31,7 +30,6 @@
     "klona": "^2.0.6",
     "naive-ui": "^2.45.3",
     "pinia": "^4.1.0",
-    "tailwind-merge": "^3.7.1",
     "vue": "^3.5.46",
     "vue-router": "^5.5.1"
   },
@@ -52,7 +50,6 @@
     "eslint-plugin-vue": "~10.12.1",
     "globals": "^17.14.0",
     "jsdom": "31.0.1",
-    "json-server": "1.0.0-beta.3",
     "less": "^4.9.1",
     "lint-staged": "^17.6.2",
     "prettier": "^3.10.1",
