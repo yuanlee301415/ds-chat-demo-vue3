@@ -33,9 +33,3 @@ export const staticRoutes: RouteRecordRaw[] = [
     component: NOT_FOUND_PAGE,
   },
 ]
-
-/*
- * 动态路由
- * - 有权限限制，根据用户角色动态添加
- * */
-export const dynamicRoutes: RouteRecordRaw[] = []

@@ -8,7 +8,6 @@ import App from './App.vue'
 import { setupRouter } from './router'
 import { setupNaiveDiscreteApi, setupLoading } from './plugins'
 import { setupStore } from '@/stores'
-import { setupDirectives } from '@/directives'
 
 void bootstrap()
 
@@ -19,7 +18,6 @@ async function bootstrap(): Promise<void> {
   const app = createApp(App)
 
   setupStore(app)
-  setupDirectives(app)
   await setupRouter(app)
   app.mount('#app')
 }
