@@ -1,17 +1,11 @@
 <script setup lang="ts">
-import Content from './modules/Content/index.vue'
-import Footer from './modules/Footer/index.vue'
-
-defineOptions({ name: 'LayoutIndex' })
+defineOptions({ name: 'LayoutContainer' })
 </script>
 
 <template>
-  <n-layout class="layout-container size-full" content-class="flex flex-col overflow-hidden">
-    <div class="layout-main-container flex-1 flex overflow-hidden">
-      <div class="layout-right flex-1 flex flex-col overflow-hidden">
-        <Content />
-        <Footer />
-      </div>
-    </div>
-  </n-layout>
+  <RouterView v-slot="{ Component, route }">
+    <transition name="fade-slide" mode="out-in">
+      <component :is="Component" :key="route.path" />
+    </transition>
+  </RouterView>
 </template>

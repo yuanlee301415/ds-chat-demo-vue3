@@ -2,7 +2,6 @@ import type { RouteRecordRaw } from 'vue-router'
 import HomeView from '@/views/home/index.vue'
 import { Layout, HOME_ROUTE_NAME, NOT_FOUND_ROUTE_NAME, NOT_FOUND_PAGE } from '@/router/constants'
 import { basicRoutes } from '@/router/routes/basic'
-import { testRoutes } from '@/router/routes/modules/test'
 
 /*
  * 静态路由
@@ -24,8 +23,6 @@ export const staticRoutes: RouteRecordRaw[] = [
       },
     ],
   },
-
-  testRoutes,
 
   {
     path: '/:pathMatch(.*)*',
