@@ -1,0 +1,107 @@
+/**
+ * 设计令牌（Design Tokens）
+ */
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --color-background: #181818;
+    --color-background-mute: #282828;
+    --scrollbar-thumb-color: rgba(235, 235, 235, 0.28);
+
+    --static-blue-400: rgb(103, 158, 254);
+    --static-blue-450: rgb(86, 134, 254);
+    --static-blue-500: rgb(57, 100, 254);
+    --static-neutral-bluish-00: rgb(255, 255, 255);
+    --static-neutral-bluish-1000: rgb(15, 17, 21);
+    --static-neutral-bluish-100: rgb(235, 238, 242);
+    --static-neutral-bluish-200: rgb(225, 229, 238);
+    --static-neutral-bluish-300: rgb(207, 211, 214);
+    --static-neutral-bluish-400: rgb(173, 178, 184);
+    --static-neutral-bluish-50: rgb(249, 250, 251);
+    --static-neutral-bluish-600: rgb(129, 133, 140);
+    --static-neutral-bluish-60: rgb(245, 246, 247);
+    --static-neutral-bluish-700: rgb(97, 102, 107);
+    --static-neutral-bluish-750: rgb(67, 69, 74);
+    --static-neutral-bluish-75: rgb(241, 243, 245);
+    --static-neutral-bluish-800: rgb(53, 54, 56);
+    --static-neutral-bluish-850: rgb(44, 44, 46);
+    --static-neutral-bluish-900: rgb(27, 27, 28);
+    --static-neutral-bluish-950: rgb(21, 21, 23);
+    --static-red-400: rgb(242, 90, 90);
+    --static-red-600: rgb(236, 19, 19);
+
+    --alias-bg-base: var(--static-neutral-bluish-00);
+    --alias-border-l1: rgba(0, 0, 0, 0.04);
+    --alias-border-l2: rgba(0, 0, 0, 0.1);
+    --alias-border-l2-darkmode-thin: rgba(0, 0, 0, 0.1);
+    --alias-border-l3: rgba(0, 0, 0, 0.12);
+    --alias-brand-primary: var(--static-blue-500);
+    --alias-brand-text: var(--static-blue-500);
+    --alias-interactive-bg-active: rgba(38, 49, 72, 0.1);
+    --alias-interactive-bg-hover: rgba(38, 49, 72, 0.06);
+    --alias-label-caption: var(--static-neutral-bluish-400);
+    --alias-label-dimmed: var(--static-neutral-bluish-200);
+    --alias-label-primary: var(--static-neutral-bluish-1000);
+    --alias-label-secondary: var(--static-neutral-bluish-700);
+    --alias-label-tertiary: var(--static-neutral-bluish-600);
+    --alias-markdown-citation: var(--static-neutral-bluish-100);
+    --alias-markdown-code-block-banner: var(--static-neutral-bluish-50);
+    --alias-markdown-code-block: var(--static-neutral-bluish-50);
+    --alias-markdown-inline-code: var(--static-neutral-bluish-100);
+    --alias-markdown-placeholder: var(--static-neutral-bluish-60);
+    --alias-markdown-tag: var(--static-neutral-bluish-75);
+    --alias-state-error-primary: var(--static-red-600);
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-background: #181818;
+    --color-background-mute: #282828;
+    --scrollbar-thumb-color: rgba(235, 235, 235, 0.28);
+
+    --static-blue-400: rgb(103, 158, 254);
+    --static-blue-450: rgb(86, 134, 254);
+    --static-blue-500: rgb(57, 100, 254);
+    --static-neutral-bluish-00: rgb(255, 255, 255);
+    --static-neutral-bluish-1000: rgb(15, 17, 21);
+    --static-neutral-bluish-100: rgb(235, 238, 242);
+    --static-neutral-bluish-200: rgb(225, 229, 238);
+    --static-neutral-bluish-300: rgb(207, 211, 214);
+    --static-neutral-bluish-400: rgb(173, 178, 184);
+    --static-neutral-bluish-50: rgb(249, 250, 251);
+    --static-neutral-bluish-600: rgb(129, 133, 140);
+    --static-neutral-bluish-60: rgb(249, 250, 251);
+    --static-neutral-bluish-700: rgb(97, 102, 107);
+    --static-neutral-bluish-750: rgb(67, 69, 74);
+    --static-neutral-bluish-75: rgb(241, 243, 245);
+    --static-neutral-bluish-800: rgb(53, 54, 56);
+    --static-neutral-bluish-850: rgb(44, 44, 46);
+    --static-neutral-bluish-900: rgb(27, 27, 28);
+    --static-neutral-bluish-950: rgb(21, 21, 23);
+    --static-red-400: rgb(242, 90, 90);
+    --static-red-600: rgb(236, 19, 19);
+
+    --alias-bg-base: var(--static-neutral-bluish-950);
+    --alias-border-l1: rgba(255, 255, 255, 0.06);
+    --alias-border-l2: rgba(255, 255, 255, 0.12);
+    --alias-border-l2-darkmode-thin: rgba(255, 255, 255, 0.06);
+    --alias-border-l3: rgba(255, 255, 255, 0.16);
+    --alias-brand-primary: var(--static-blue-450);
+    --alias-brand-text: var(--static-blue-400);
+    --alias-interactive-bg-active: rgba(255, 255, 255, 0.14);
+    --alias-interactive-bg-hover: rgba(255, 255, 255, 0.08);
+    --alias-label-caption: var(--static-neutral-bluish-600);
+    --alias-label-dimmed: var(--static-neutral-bluish-750);
+    --alias-label-primary: var(--static-neutral-bluish-50);
+    --alias-label-secondary: var(--static-neutral-bluish-300);
+    --alias-label-tertiary: var(--static-neutral-bluish-400);
+    --alias-markdown-citation: var(--static-neutral-bluish-800);
+    --alias-markdown-code-block-banner: var(--static-neutral-bluish-850);
+    --alias-markdown-code-block: var(--static-neutral-bluish-900);
+    --alias-markdown-inline-code: var(--static-neutral-bluish-850);
+    --alias-markdown-placeholder: var(--static-neutral-bluish-850);
+    --alias-markdown-tag: var(--static-neutral-bluish-850);
+    --alias-state-error-primary: var(--static-red-400);
+  }
+}

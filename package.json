@@ -24,6 +24,9 @@
     "prepare": "simple-git-hooks"
   },
   "dependencies": {
+    "@iconify-json/tabler": "^1.2.47",
+    "@iconify-json/line-md": "^1.2.16",
+    "@iconify-json/mdi": "^1.2.3",
     "@unocss/reset": "^66.13.0",
     "@vue/devtools-api": "^8.2.1",
     "axios": "^1.21.1",
@@ -35,8 +38,6 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@iconify-json/line-md": "^1.2.16",
-    "@iconify-json/mdi": "^1.2.3",
     "@tsconfig/node24": "^24.0.6",
     "@types/node": "^24.19.2",
     "@unocss/preset-icons": "^66.13.0",

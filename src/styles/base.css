@@ -1,0 +1,70 @@
+/**
+ * 基础样式
+ * - 仅放置全局元素 / 根节点样式，组件样式保留在各自 SFC 中
+ */
+:root {
+  --font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+
+  --font-family-code:
+    Menlo, Monaco, Consolas, 'Cascadia Mono', 'Ubuntu Mono', 'DejaVu Sans Mono', 'Liberation Mono', 'JetBrains Mono', 'Fira Code', Cousine, 'Roboto Mono', 'Courier New', Courier, sans-serif, system-ui;
+
+  --font-markdown-h1: 700 24px/34px var(--font-family);
+
+  --font-markdown-h2: 700 22px/32px var(--font-family);
+
+  --font-markdown-h3: 700 20px/30px var(--font-family);
+
+  --font-markdown-h4: 600 16px/28px var(--font-family);
+
+  --font-markdown-base: 16px/28px var(--font-family);
+
+  --font-markdown-base-strong: 600 16px/28px var(--font-family);
+
+  --font-markdown-table: 15px/25px var(--font-family);
+
+  --font-markdown-table-head: 500 15px/25px var(--font-family);
+
+  --font-markdown-small: 14px/24px var(--font-family);
+
+  --font-markdown-small-strong: 600 14px/24px var(--font-family);
+
+  --font-markdown-code: 14px/22px var(--font-family-code);
+
+  --font-markdown-code-block: 13px/22px var(--font-family-code);
+
+  --font-xs-13: 13px/20px var(--font-family);
+
+  /* 布局尺寸 */
+  --sider-width: 250px;
+  --sider-collapsed-width: 60px; /* 与 Sider 中 n-menu 的 collapsed-width 保持一致 */
+  --layout-header-height: 56px;
+  --layout-content-padding: 20px;
+
+  --message-list-max-width: 840px;
+  --message-list-padding-horizontal: 44px;
+
+  /* 动效 */
+  --transition-duration: 0.2s;
+  --transition-timing: ease;
+  --transition-duration-slow: 0.3s;
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+
+  font-size: 14px;
+  line-height: 1.5;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb-color) transparent;
+}
+
+html,
+body {
+  width: 100vw;
+  height: 100vh;
+}
+
+#app {
+  height: 100%;
+}
+
+a {
+  transition: color var(--transition-duration) var(--transition-timing);
+}

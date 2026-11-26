@@ -1,5 +1,4 @@
 import type { RouteRecordRaw } from 'vue-router'
-import HomeView from '@/views/home/index.vue'
 import { Layout, HOME_ROUTE_NAME, NOT_FOUND_ROUTE_NAME, NOT_FOUND_PAGE } from '@/router/constants'
 import { basicRoutes } from '@/router/routes/basic'
 
@@ -12,14 +11,14 @@ export const staticRoutes: RouteRecordRaw[] = [
 
   {
     path: '/',
-    name: 'HomeRoot',
-    meta: { title: '首页', icon: 'i-mdi:home-outline' },
+    name: 'ChatRoot',
+    meta: { title: '对话', icon: 'i-mdi:home-outline' },
     component: Layout,
     children: [
       {
         path: '',
         name: HOME_ROUTE_NAME,
-        component: HomeView,
+        component: () => import('@/views/chat/index.vue'),
       },
     ],
   },

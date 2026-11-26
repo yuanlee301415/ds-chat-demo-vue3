@@ -1,0 +1,62 @@
+<!--
+对话
+-->
+<script setup lang="ts">
+import SideBar from '@/components/SideBar.vue'
+import WelcomePanel from './modules/WelcomePanel.vue'
+// import MessagePanel from './modules/MessagePanel.vue'
+
+defineOptions({ name: 'ChatView' })
+
+const collapsed = ref(false)
+</script>
+
+<template>
+  <n-layout class="chat-view shell" has-sider>
+    <!--Side -->
+    <n-layout-sider :collapsed="collapsed" :width="240" :collapsed-width="64" collapse-mode="width" :show-trigger="false" bordered>
+      <SideBar />
+    </n-layout-sider>
+    <!--Side End-->
+
+    <!--Content-->
+    <n-layout-content class="content">
+      <div class="save-error"></div>
+
+      <div class="workspace">
+        <div class="stage">
+          <WelcomePanel />
+          <!--<MessagePanel />-->
+        </div>
+
+        <!--<SearchPanel />-->
+      </div>
+    </n-layout-content>
+    <!--Content End-->
+  </n-layout>
+</template>
+
+<style scoped lang="less">
+.shell {
+  height: 100%;
+
+  .content {
+    display: flex;
+    flex-direction: column;
+
+    .workspace {
+      height: 100%;
+      overflow: hidden;
+      display: flex;
+      min-height: 0;
+
+      .stage {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        min-height: 0;
+      }
+    }
+  }
+}
+</style>
