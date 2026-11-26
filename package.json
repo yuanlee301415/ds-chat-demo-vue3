@@ -1,6 +1,6 @@
 {
   "name": "ds-chat-demo-vue3",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "DeepSeek [chat-demo@v0.1.1] Vue3 + TS 版本",
   "type": "module",
   "private": true,
