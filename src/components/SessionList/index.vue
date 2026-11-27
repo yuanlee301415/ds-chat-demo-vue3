@@ -2,7 +2,7 @@
 会话列表
 -->
 <script setup lang="ts">
-defineOptions({ name: 'SessionList ' })
+defineOptions({ name: 'SessionList' })
 </script>
 
 <template>
@@ -36,6 +36,7 @@ defineOptions({ name: 'SessionList ' })
       font-weight: 500;
       line-height: 18px;
     }
+
     dd {
       display: flex;
       flex-direction: column;

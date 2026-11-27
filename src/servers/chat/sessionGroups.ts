@@ -1,27 +1,40 @@
+/*
+ * 会话分组
+ * */
+
+import type { SessionSummary } from './typings'
 import { t } from '@/i18n'
 import { monthKey } from '@/utils/format'
-import type { SessionSummary } from './typings'
 
 const DAY = 86_400_000
 
-/** 时间段分组：今天 / 昨天 / 7 天内 / 30 天内 / 更早按月份。 */
+// 时间段分组：今天 / 昨天 / 7 天内 / 30 天内 / 更早按月份
 export type SessionGroup = {
-  /** 分组标识：文案键或 `YYYY-MM` */
+  // 分组标识：文案键或 `YYYY-MM`
   key: string
-  /** 展示文案（已本地化） */
+  // 展示文案（已本地化）
   label: string
-  /** 该分组下的会话，保持传入顺序 */
+  // 该分组下的会话，保持传入顺序
   sessions: SessionSummary[]
 }
 
-/** 当天零点的时间戳。 */
-const startOfDay = (time: number): number => new Date(time).setHours(0, 0, 0, 0)
+/**
+ * 计算当天零点的时间戳
+ * @param time 当前时间戳
+ * @return 当天零点的时间戳
+ */
+function startOfDay(time: number): number {
+  return new Date(time).setHours(0, 0, 0, 0)
+}
 
 /**
- * 按更新时间把会话摘要分组；入参需已按 `updatedAt` 降序排列。
- * 同一分组的会话相邻，因此只比较相邻项即可。
+ * 按更新时间把会话摘要分组
+ * - 入参需已按 `updatedAt` 降序排列
+ * - 同一分组的会话相邻，因此只比较相邻项即可
+ * @param sessions 会话列表
+ * @param now 当前时间戳
  */
-export const groupSessions = (sessions: SessionSummary[], now: number): SessionGroup[] => {
+export function groupSessions(sessions: SessionSummary[], now: number): SessionGroup[] {
   const groups: SessionGroup[] = []
   for (const session of sessions) {
     const diff = Math.floor((now - startOfDay(session.updatedAt)) / DAY)

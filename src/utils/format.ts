@@ -1,19 +1,31 @@
-const pad = (value: number, length = 2): string => String(value).padStart(length, '0')
+/*
+ * 格式化
+ * */
 
-const toDate = (value: string | number | Date): Date | null => {
+/**
+ * 使用 "0" 从开头填充
+ * @param value
+ * @param length
+ */
+function pad(value: number, length = 2): string {
+  return String(value).padStart(length, '0')
+}
+
+/**
+ * 转换为日期对象
+ * @param value
+ */
+function toDate(value: string | number | Date): Date | null {
   const date = value instanceof Date ? value : new Date(value)
   return Number.isNaN(date.getTime()) ? null : date
 }
 
-export const formatDate = (value: string | number | Date, separator: '/' | '-' = '-'): string | null => {
-  const date = toDate(value)
-  if (!date) {
-    return null
-  }
-  return [pad(date.getFullYear(), 4), pad(date.getMonth() + 1), pad(date.getDate())].join(separator)
-}
-
-export const monthKey = (value: string | number | Date): string | null => {
+/**
+ * 拼接日期的年月数值为字符串
+ * @param value
+ * @return `xxxx-xx` | null
+ */
+export function monthKey(value: string | number | Date): string | null {
   const date = toDate(value)
   return date ? `${date.getFullYear()}-${pad(date.getMonth() + 1)}` : null
 }
