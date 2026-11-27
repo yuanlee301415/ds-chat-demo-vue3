@@ -1,3 +1,6 @@
+/*
+ * Chat Typing
+ * */
 import type { ChatModel, ServerToolBlock, TextCitation, StopReason, StopDetails, MessageUsage, ApiErrorKind } from '@/servers/api/typings.ts'
 import type { TranslationMessage } from '@/i18n'
 

@@ -1,5 +1,5 @@
 /*
- * API typing
+ * API Typing
  * */
 
 // 对话模型

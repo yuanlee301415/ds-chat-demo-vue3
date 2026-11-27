@@ -1,20 +1,23 @@
 <!--
-对话
+对话页面
 -->
 <script setup lang="ts">
+import { useSessionStore } from '@/stores/modules/session.ts'
 import SideBar from '@/components/SideBar.vue'
 import WelcomePanel from './modules/WelcomePanel.vue'
 // import MessagePanel from './modules/MessagePanel.vue'
 
 defineOptions({ name: 'ChatView' })
 
-const collapsed = ref(false)
+const sessionStore = useSessionStore()
+
+sessionStore.init()
 </script>
 
 <template>
   <n-layout class="chat-view shell" has-sider>
     <!--Side -->
-    <n-layout-sider :collapsed="collapsed" :width="240" :collapsed-width="64" collapse-mode="width" :show-trigger="false" bordered>
+    <n-layout-sider :width="240" :collapsed-width="64" collapse-mode="width" :show-trigger="false" bordered>
       <SideBar />
     </n-layout-sider>
     <!--Side End-->
@@ -37,7 +40,7 @@ const collapsed = ref(false)
 </template>
 
 <style scoped lang="less">
-.shell {
+.chat-view {
   height: 100%;
 
   .content {

@@ -2,24 +2,28 @@
 会话列表
 -->
 <script setup lang="ts">
+import { useSessionStore } from '@/stores/modules/session.ts'
+import { groupSessions } from '@/servers/chat/sessionGroups.ts'
+
 defineOptions({ name: 'SessionList' })
+
+const props = defineProps<{
+  // 当前时间戳
+  now: number
+}>()
+
+const sessionStore = useSessionStore()
+
+// 按更新时间分组
+const groups = computed(() => groupSessions(sessionStore.sessions, props.now))
 </script>
 
 <template>
   <div class="session-list">
-    <dl class="group">
-      <dt>今天</dt>
+    <dl v-for="group of groups" :key="group.key" class="group">
+      <dt>{{ group.label }}</dt>
       <dd>
-        <n-button quaternary>Test acknowledged</n-button>
-        <n-button quaternary>Hello greeting</n-button>
-      </dd>
-    </dl>
-
-    <dl class="group">
-      <dt>昨天</dt>
-      <dd>
-        <n-button quaternary>Test acknowledged</n-button>
-        <n-button quaternary>Hello greeting</n-button>
+        <n-button v-for="session of group.sessions" :key="session.id" quaternary>{{ session.title }}</n-button>
       </dd>
     </dl>
   </div>

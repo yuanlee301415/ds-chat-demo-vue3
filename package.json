@@ -24,12 +24,13 @@
     "prepare": "simple-git-hooks"
   },
   "dependencies": {
-    "@iconify-json/tabler": "^1.2.47",
     "@iconify-json/line-md": "^1.2.16",
     "@iconify-json/mdi": "^1.2.3",
+    "@iconify-json/tabler": "^1.2.47",
     "@unocss/reset": "^66.13.0",
     "@vue/devtools-api": "^8.2.1",
     "axios": "^1.21.1",
+    "idb": "^8.0.4",
     "klona": "^2.0.6",
     "naive-ui": "^2.45.3",
     "pinia": "^4.1.0",
