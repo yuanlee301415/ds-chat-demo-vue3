@@ -75,6 +75,9 @@ export type StoredFile = {
 export interface ChatDBHandle {
   // 读取全部会话摘要（未排序）
   loadSessionSummaries(): Promise<SessionSummary[]>
+
+  // 按 id 读取会话详情
+  loadSession(id: SessionSummary['id']): Promise<Session | undefined>
 }
 
 /**
@@ -108,7 +111,22 @@ export function createChatDB(): ChatDBHandle {
     return promise
   }
 
+  // 读取全部会话摘要（未排序）
+  async function loadSessionSummaries() {
+    return (await (await getDB()).getAll('sessionSummaries')).map(toSessionSummary)
+  }
+
+  /**
+   * 读取会话详情
+   * @param id 会话 id
+   */
+  async function loadSession(id: SessionSummary['id']) {
+    return (await getDB()).get('sessions', id)
+  }
+
   return {
-    loadSessionSummaries: async () => (await (await getDB()).getAll('sessionSummaries')).map(toSessionSummary),
+    loadSessionSummaries,
+
+    loadSession,
   }
 }

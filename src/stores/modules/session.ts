@@ -2,11 +2,12 @@
  * 会话 store
  * */
 
-import { type SessionSummary } from '@/servers/chat/typings.ts'
+import type { SessionSummary, Session } from '@/servers/chat/typings.ts'
 import { defineStore } from 'pinia'
 import { StoreId } from '@/enum'
-import { useRuntimeStore } from '@/stores/modules/runtime.ts'
-import { sortSessions } from '../shared.ts'
+import { settleInterrupted } from '@/servers/chat/interrupted.ts'
+import { useRuntimeStore } from './runtime.ts'
+import { sortSessions, sameSummary } from '../shared.ts'
 
 export const useSessionStore = defineStore(StoreId.Chat, () => {
   const { runtime } = useRuntimeStore()
@@ -14,8 +15,13 @@ export const useSessionStore = defineStore(StoreId.Chat, () => {
 
   // 会话列表
   const sessions = shallowRef<SessionSummary[]>([])
+  const sessionCache = shallowRef<Record<Session['id'], Session>>({})
+  const sessionLoadErrors = shallowRef<Record<SessionSummary['id'], boolean>>({})
+
   const ready = ref(false)
   const initError = ref(false)
+  const replacing = ref(false)
+  const activeId = ref<SessionSummary['id'] | null>(null)
 
   // 初始化会话列表；并发调用共享同一次加载
   function init(): Promise<void> {
@@ -49,9 +55,120 @@ export const useSessionStore = defineStore(StoreId.Chat, () => {
     return runtime.initTask
   }
 
+  /**
+   * 记录会话访问顺序，供 LRU 淘汰使用
+   * @param id 会话 Id
+   */
+  function touch(id: SessionSummary['id']) {
+    runtime.accessSequence += 1
+    runtime.sessionAccess.set(id, runtime.accessSequence)
+  }
+
+  /**
+   * 加载会话
+   * - 同一会话合并并发读取；已缓存的直接返回
+   * @param id 会话 Id
+   */
+  function ensureLoaded(id: SessionSummary['id']): Promise<void> {
+    if (sessionCache.value[id] !== undefined) return Promise.resolve()
+
+    const pending = runtime.sessionLoads.get(id)
+    if (pending !== undefined) return Promise.resolve()
+
+    sessionLoadErrors.value = { ...sessionLoadErrors.value, [id]: false }
+
+    const epoch = runtime.historyEpoch
+    const load: { promise: Promise<void> } = { promise: Promise.resolve() }
+
+    runtime.sessionLoads.set(id, load)
+
+    load.promise = (async () => {
+      try {
+        const stored = await db.loadSession(id)
+
+        // 整表替换已发生：这次读取属于旧历史，不能写回新缓存
+        if (epoch !== runtime.historyEpoch || runtime.sessionLoads.get(id) !== load) return
+
+        const summary = sessions.value.find((_) => _.id === id)
+        if (!summary) return
+
+        if (stored === undefined) {
+          throw new Error(`Session ${id} is missing from local storage`)
+        }
+
+        // 读取期间可能已在列表重命名，保留最新元数据，不能让旧读取覆盖它
+        const loaded = sameSummary(stored, summary) ? stored : { ...stored, ...summary }
+
+        // 上次关闭页面时未完成的回复，重新加载时按「已停止」收尾并落盘
+        const session = settleInterrupted(loaded)
+        touch(id)
+        sessionCache.value = { ...sessionCache.value, [id]: session }
+        if (session !== loaded) {
+          persist()
+        }
+        trimSessionCache()
+      } catch (e) {
+        console.error('ensureLoaded::\n', e)
+        if (epoch === runtime.historyEpoch && runtime.sessionLoads.get(id) === load) {
+          sessionLoadErrors.value = { ...sessionLoadErrors.value, [id]: true }
+        }
+      } finally {
+        if (runtime.sessionLoads.get(id) === load) {
+          runtime.sessionLoads.delete(id)
+        }
+      }
+    })()
+
+    return load.promise
+  }
+
+  /**
+   * Todo:落盘
+   * - 成功后才清掉未保存标记
+   * - 失败保留标记并记录，界面可提示重试
+   */
+  function persist() {}
+
+  /**
+   * Todo:超过缓存上限时淘汰最久未访问且可淘汰的会话
+   */
+  function trimSessionCache() {}
+
+  /**
+   * 选择会话
+   * - null 回到欢迎页
+   * - 只改 `activeId`，旧的在途读取不会把界面切回去
+   * @param id 会话 Id
+   */
+  function select(id: SessionSummary['id']) {
+    if (replacing.value) return
+    if (!sessions.value.some((_) => _.id === id)) return
+
+    if (id === null) {
+      activeId.value = null
+    } else {
+      touch(id)
+      activeId.value = id
+      void ensureLoaded(id)
+    }
+
+    trimSessionCache()
+  }
+
+  // 新对话
+  function newChat() {
+    if (replacing.value) return
+    activeId.value = null
+    trimSessionCache()
+  }
+
   return {
     sessions,
+    activeId,
+    sessionCache,
 
     init,
+    select,
+    newChat,
   }
 })

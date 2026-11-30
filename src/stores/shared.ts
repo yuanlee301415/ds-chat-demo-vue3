@@ -11,3 +11,12 @@ import type { SessionSummary } from '@/servers/chat/typings.ts'
 export function sortSessions(sessions: SessionSummary[]): SessionSummary[] {
   return [...sessions].sort((a, b) => b.updatedAt - a.updatedAt)
 }
+
+/**
+ * 摘要元数据是否一致，用于判断列表顺序是否需要更新
+ * @param a 会话摘要
+ * @param b 会话摘要
+ */
+export function sameSummary(a: SessionSummary, b: SessionSummary) {
+  return a.title === b.title && a.createdAt === b.createdAt && a.updatedAt === b.updatedAt
+}

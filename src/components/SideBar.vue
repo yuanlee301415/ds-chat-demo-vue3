@@ -1,11 +1,14 @@
 <!--
-Sidebar
+侧边栏
 -->
 <script setup lang="ts">
+import { useSessionStore } from '@/stores/modules/session.ts'
 import SvgIcon from '@/components/SvgIcon/index.vue'
 import SessionList from '@/components/SessionList/index.vue'
 
-/** 分组基准时间；跨午夜或窗口重新聚焦时刷新。 */
+const sessionStore = useSessionStore()
+
+// 分组基准时间；跨午夜或窗口重新聚焦时刷新
 const now = ref(Date.now())
 </script>
 
@@ -25,7 +28,7 @@ const now = ref(Date.now())
       </n-button>
     </n-flex>
 
-    <n-button size="medium" round secondary class="new-chat">
+    <n-button size="medium" round secondary class="new-chat" @click="sessionStore.newChat()">
       <template #icon>
         <n-icon>
           <SvgIcon icon="i-tabler:message-circle-plus" />
@@ -34,9 +37,11 @@ const now = ref(Date.now())
       开启新对话
     </n-button>
 
+    <!--会话列表-->
     <div class="list-wrap">
       <SessionList :now="now" />
     </div>
+    <!--会话列表 End-->
 
     <div class="bottom">
       <n-button size="large" quaternary style="width: 100%; border-radius: 10px; justify-content: start">

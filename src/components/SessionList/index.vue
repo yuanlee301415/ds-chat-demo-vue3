@@ -2,6 +2,7 @@
 会话列表
 -->
 <script setup lang="ts">
+import type { SessionSummary } from '@/servers/chat/typings.ts'
 import { useSessionStore } from '@/stores/modules/session.ts'
 import { groupSessions } from '@/servers/chat/sessionGroups.ts'
 
@@ -16,6 +17,14 @@ const sessionStore = useSessionStore()
 
 // 按更新时间分组
 const groups = computed(() => groupSessions(sessionStore.sessions, props.now))
+
+/**
+ * 选择会话
+ * @param session 会话摘要
+ */
+function handleSelect(session: SessionSummary) {
+  sessionStore.select(session.id)
+}
 </script>
 
 <template>
@@ -23,7 +32,14 @@ const groups = computed(() => groupSessions(sessionStore.sessions, props.now))
     <dl v-for="group of groups" :key="group.key" class="group">
       <dt>{{ group.label }}</dt>
       <dd>
-        <n-button v-for="session of group.sessions" :key="session.id" quaternary>{{ session.title }}</n-button>
+        <a v-for="session of group.sessions" :key="session.id" :class="{ active: sessionStore.activeId === session.id }" @click="handleSelect(session)">
+          <span
+            ><n-ellipsis>{{ session.title }}</n-ellipsis></span
+          >
+          <n-button size="small" text
+            ><template #icon><SvgIcon icon="i-mdi:more-horiz" /> </template
+          ></n-button>
+        </a>
       </dd>
     </dl>
   </div>
@@ -46,10 +62,29 @@ const groups = computed(() => groupSessions(sessionStore.sessions, props.now))
       flex-direction: column;
       gap: 5px;
 
-      :deep(.n-button) {
-        justify-content: start;
+      a {
+        cursor: pointer;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 5px;
         height: 40px;
+        padding: 0 6px;
         border-radius: 12px;
+
+        &.active,
+        &:hover {
+          background-color: var(--alias-interactive-bg-active);
+        }
+
+        &.active {
+          font-weight: 600;
+        }
+
+        span {
+          flex: 1;
+          min-width: 0;
+        }
       }
     }
   }

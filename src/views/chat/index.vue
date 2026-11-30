@@ -5,11 +5,13 @@
 import { useSessionStore } from '@/stores/modules/session.ts'
 import SideBar from '@/components/SideBar.vue'
 import WelcomePanel from './modules/WelcomePanel.vue'
-// import MessagePanel from './modules/MessagePanel.vue'
+import SessionPanel from './modules/SessionPanel.vue'
 
 defineOptions({ name: 'ChatView' })
 
 const sessionStore = useSessionStore()
+
+const activeSession = computed(() => (sessionStore.activeId ? sessionStore.sessionCache[sessionStore.activeId] : null))
 
 sessionStore.init()
 </script>
@@ -28,8 +30,8 @@ sessionStore.init()
 
       <div class="workspace">
         <div class="stage">
-          <WelcomePanel />
-          <!--<MessagePanel />-->
+          <SessionPanel v-if="activeSession" :session="activeSession" />
+          <WelcomePanel v-else />
         </div>
 
         <!--<SearchPanel />-->
@@ -57,7 +59,7 @@ sessionStore.init()
         display: flex;
         flex: 1;
         flex-direction: column;
-        min-height: 0;
+        min-width: 0;
       }
     }
   }
