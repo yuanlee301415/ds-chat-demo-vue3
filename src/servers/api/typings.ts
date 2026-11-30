@@ -5,6 +5,25 @@
 // 对话模型
 export type ChatModel = 'deepseek-flash' | 'deepseek-v4-pro'
 
+// 结束原因
+export const STOP_REASON = {
+  EndTurn: 'end_turn',
+  MaxTokens: 'max_tokens',
+  ToolUse: 'tool_use',
+  // 拒绝
+  Refusal: 'refusal',
+}
+
+// 服务端工具调用块-类型
+export const SERVER_TOOL_BLOCK_TYPE = {
+  // 服务端工具调用块
+  ServerToolUse: 'server_tool_use',
+  // WebSearch 工具结果
+  WebSearchToolResult: 'web_search_tool_result',
+  // WebFetch 工具结果
+  WebFetchToolResult: 'web_fetch_tool_result',
+} as const
+
 // 正文引用：服务端把模型的引用标记还原为来源，挂在对应文本块上
 export type TextCitation = {
   // 固定为 'web_search_result_location'
@@ -40,7 +59,7 @@ export type ServerToolKind = 'search' | 'deep_search' | 'read_link' | 'image_sea
  */
 export type ServerToolUseBlock = {
   // 固定为 'server_tool_use'
-  type: 'server_tool_use'
+  type: typeof SERVER_TOOL_BLOCK_TYPE.ServerToolUse
   // srvtoolu_{s|ds|rl|is|dis}_{序号}_{32 位 hex}
   id: string
   // 文字搜索与图搜均为 deepseek_web_search；read_link 为 deepseek_read_url */
@@ -86,7 +105,7 @@ export type WebSearchToolResultError = {
 // WebSearch 工具结果
 export type WebSearchToolResultBlock = {
   // 固定为 'web_search_tool_result'
-  type: 'web_search_tool_result'
+  type: typeof SERVER_TOOL_BLOCK_TYPE.WebSearchToolResult
   /// 对应的 server_tool_use id
   tool_use_id: string
   // 成功且无可见结果时为 []；失败时为只含一个错误项的数组
@@ -125,7 +144,7 @@ export type WebFetchToolResultError = {
 // WebFetch 工具结果
 export type WebFetchToolResultBlock = {
   // 固定为 'web_fetch_tool_result'
-  type: 'web_fetch_tool_result'
+  type: typeof SERVER_TOOL_BLOCK_TYPE.WebFetchToolResult
   // 对应的 `server_tool_use` id
   tool_use_id: string
   // 抓取结果或错误
@@ -142,7 +161,7 @@ export type ServerToolBlock = ServerToolUseBlock | WebSearchToolResultBlock | We
 // ---------- 响应：流式事件 ----------
 
 // 结束原因
-export type StopReason = 'end_turn' | 'max_tokens' | 'tool_use' | 'refusal'
+export type StopReason = (typeof STOP_REASON)[keyof typeof STOP_REASON]
 
 // 结束详情
 export type StopDetails = {

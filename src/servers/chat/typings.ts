@@ -1,18 +1,40 @@
 /*
  * Chat Typing
  * */
-import type { ChatModel, ServerToolBlock, TextCitation, StopReason, StopDetails, MessageUsage, ApiErrorKind } from '@/servers/api/typings.ts'
 import type { TranslationMessage } from '@/i18n'
+import type { ChatModel, ServerToolBlock, TextCitation, StopReason, StopDetails, MessageUsage, ApiErrorKind } from '../api/typings.ts'
+import { SERVER_TOOL_BLOCK_TYPE } from '../api/typings.ts'
 
 // 消息角色
-const MESSAGE_ROLE = {
+export const MESSAGE_ROLE = {
   // 用户
   User: 'user',
   // 助手
   Assistant: 'assistant',
 } as const
 
-console.log(MESSAGE_ROLE)
+// 回复状态
+export const REPLY_STATUS = {
+  // 已发出请求，还没收到事件
+  Pending: 'pending',
+  // 正在接收
+  Streaming: 'streaming',
+  // 收到 `message_stop`
+  Done: 'done',
+  // 用户停止或页面关闭
+  Stopped: 'stopped',
+  // 请求或流出错
+  Error: 'error',
+} as const
+
+// 回复块类型
+export const REPLY_BLOCK_TYPE = {
+  // 思考块
+  Thinking: 'thinking',
+  // 文本块
+  Text: 'text',
+  ...SERVER_TOOL_BLOCK_TYPE,
+} as const
 
 // 附件
 export type FileAttachment = {
@@ -59,7 +81,7 @@ export type UserMessage = MessageBranch & {
  */
 export type ThinkingPart = {
   // 块类型
-  type: 'thinking'
+  type: typeof REPLY_BLOCK_TYPE.Thinking
   // 思考正文
   thinking: string
   // 思考签名，回传历史时必需
@@ -75,7 +97,7 @@ export type ThinkingPart = {
 // 文本块：text_delta 累积，citations_delta 追加引用
 export type TextPart = {
   // 块类型
-  type: 'text'
+  type: typeof REPLY_BLOCK_TYPE.Text
   // 正文
   text: string
   // 正文引用
@@ -84,15 +106,8 @@ export type TextPart = {
   isTemplate?: boolean
 }
 
-/**
- * 回复状态
- * - pending：已发出请求，还没收到事件
- * - streaming：正在接收
- * - done：收到 message_stop；
- * - stopped：用户停止或页面关闭
- * - error：请求或流出错
- */
-export type ReplyStatus = 'pending' | 'streaming' | 'done' | 'stopped' | 'error'
+// 回复状态
+export type ReplyStatus = (typeof REPLY_STATUS)[keyof typeof REPLY_STATUS]
 
 // 服务端工具调用与结果块按协议原样保存；历史请求只回传 read_link 调用与结果
 export type ReplyBlock = ThinkingPart | TextPart | ServerToolBlock

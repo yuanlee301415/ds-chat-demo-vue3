@@ -36,9 +36,11 @@ function handleSelect(session: SessionSummary) {
           <span
             ><n-ellipsis>{{ session.title }}</n-ellipsis></span
           >
-          <n-button size="small" text
-            ><template #icon><SvgIcon icon="i-mdi:more-horiz" /> </template
-          ></n-button>
+          <n-button size="small" text>
+            <template #icon>
+              <SvgIcon icon="i-mdi:more-horiz" />
+            </template>
+          </n-button>
         </a>
       </dd>
     </dl>
