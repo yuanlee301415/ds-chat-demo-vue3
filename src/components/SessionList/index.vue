@@ -33,9 +33,9 @@ function handleSelect(session: SessionSummary) {
       <dt>{{ group.label }}</dt>
       <dd>
         <a v-for="session of group.sessions" :key="session.id" :class="{ active: sessionStore.activeId === session.id }" @click="handleSelect(session)">
-          <span
-            ><n-ellipsis>{{ session.title }}</n-ellipsis></span
-          >
+          <span>
+            <n-ellipsis>{{ session.title }}</n-ellipsis>
+          </span>
           <n-button size="small" text>
             <template #icon>
               <SvgIcon icon="i-mdi:more-horiz" />
