@@ -66,7 +66,7 @@ export function createChatRuntime(): ChatRuntime {
 }
 
 export const useRuntimeStore = defineStore('chatRuntime', () => {
-  const runtime = markRaw(createChatRuntime())
+  const runtime: ChatRuntime = markRaw(createChatRuntime())
   return {
     runtime,
   }

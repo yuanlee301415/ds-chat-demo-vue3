@@ -2,7 +2,7 @@
  * 本地库
  * */
 import { openDB, type DBSchema, type IDBPDatabase, type IDBPTransaction, type StoreNames } from 'idb'
-import { type SessionSummary, type Session, toSessionSummary } from '@/servers/chat/typings.ts'
+import { type SessionSummary, type Session, toSessionSummary, MESSAGE_ROLE } from '@/servers/chat/typings.ts'
 import { APP_NAMESPACE } from '@/servers/appNamespace.ts'
 
 /**
@@ -78,6 +78,29 @@ export interface ChatDBHandle {
 
   // 按 id 读取会话详情
   loadSession(id: SessionSummary['id']): Promise<Session | undefined>
+
+  // 原子写入会话、摘要与附件原件
+  saveSession(session: Session, files?: StoredFile[]): Promise<void>
+}
+
+/**
+ * 从会话详情生成摘要（含附件引用）
+ * @param session 会话
+ */
+function storedSummary(session: Session): StoredSessionSummary {
+  return {
+    ...toSessionSummary(session),
+    fileIds: [...new Set(session.messages.flatMap((msg) => (msg.role === MESSAGE_ROLE.User ? msg.files.map((file) => file.id) : [])))],
+  }
+}
+
+// 中止事务，忽略已中止的报错
+function abortTransaction(tx: { abort: () => void }) {
+  try {
+    tx.abort()
+  } catch (e) {
+    console.error(e)
+  }
 }
 
 /**
@@ -124,9 +147,37 @@ export function createChatDB(): ChatDBHandle {
     return (await getDB()).get('sessions', id)
   }
 
+  /**
+   * 保存 Session
+   * @param session 会话
+   * @param files 附件列表
+   */
+  async function saveSession(session: Session, files: StoredFile[] = []) {
+    const summary = storedSummary(session)
+    const tx = (await getDB()).transaction(['sessions', 'sessionSummaries', 'files'], 'readwrite')
+    await Promise.all([
+      (async () => {
+        try {
+          for (const file of files) {
+            await tx.objectStore('files').put(file)
+          }
+          await tx.objectStore('sessions').put(session)
+          await tx.objectStore('sessionSummaries').put(summary)
+        } catch (e) {
+          console.error(e)
+          abortTransaction(tx)
+          throw e
+        }
+      })(),
+      tx.done,
+    ])
+  }
+
   return {
     loadSessionSummaries,
 
     loadSession,
+
+    saveSession,
   }
 }

@@ -7,7 +7,7 @@ import { defineStore } from 'pinia'
 import { StoreId } from '@/enum'
 import { settleInterrupted } from '@/servers/chat/interrupted.ts'
 import { useRuntimeStore } from './runtime.ts'
-import { sortSessions, sameSummary } from '../shared.ts'
+import { sortSessions, sameSummary, omitKey } from '../shared.ts'
 
 export const useSessionStore = defineStore(StoreId.Chat, () => {
   const { runtime } = useRuntimeStore()
@@ -98,13 +98,13 @@ export const useSessionStore = defineStore(StoreId.Chat, () => {
 
         // 读取期间可能已在列表重命名，保留最新元数据，不能让旧读取覆盖它
         const loaded = sameSummary(stored, summary) ? stored : { ...stored, ...summary }
-
         // 上次关闭页面时未完成的回复，重新加载时按「已停止」收尾并落盘
         const session = settleInterrupted(loaded)
+        // console.log('ensureLoaded>loaded:', { loaded, session: session, '===': session === loaded })
         touch(id)
         sessionCache.value = { ...sessionCache.value, [id]: session }
         if (session !== loaded) {
-          persist()
+          persist(id)
         }
         trimSessionCache()
       } catch (e) {
@@ -123,11 +123,45 @@ export const useSessionStore = defineStore(StoreId.Chat, () => {
   }
 
   /**
-   * Todo:落盘
+   * 落盘
    * - 成功后才清掉未保存标记
    * - 失败保留标记并记录，界面可提示重试
    */
-  function persist() {}
+  function persist(id: SessionSummary['id']) {
+    const session = sessionCache.value[id]
+    if (session === undefined) return
+
+    runtime.unsavedSessions.add(id)
+    if (runtime.deletingSessions.has(id)) return
+
+    const epoch = runtime.historyEpoch
+    const files = runtime.pendingFiles.get(id)
+
+    void db
+      .saveSession(session, files)
+      .then(() => {
+        console.log('persist>session:', session)
+        // 整表替换已发生：这次写入属于旧历史，不能影响新列表。
+        if (epoch !== runtime.historyEpoch || sessionCache.value[id] !== session) {
+          return
+        }
+
+        if (runtime.pendingFiles.get(id) === files) {
+          runtime.pendingFiles.delete(id)
+        }
+
+        runtime.unsavedSessions.delete(id)
+        sessionLoadErrors.value = omitKey(sessionLoadErrors.value, id)
+        trimSessionCache()
+      })
+      .catch((err: unknown) => {
+        console.error('persist::\n', err)
+        if (epoch !== runtime.historyEpoch) return
+        if (sessionCache.value[id] !== undefined) {
+          sessionLoadErrors.value = { ...sessionLoadErrors.value, [id]: true }
+        }
+      })
+  }
 
   /**
    * Todo:超过缓存上限时淘汰最久未访问且可淘汰的会话
