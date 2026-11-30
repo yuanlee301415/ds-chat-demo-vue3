@@ -9,6 +9,9 @@ import { settleInterrupted } from '@/servers/chat/interrupted.ts'
 import { useRuntimeStore } from './runtime.ts'
 import { sortSessions, sameSummary, omitKey } from '../shared.ts'
 
+// 缓存对话的数量上限
+const SESSION_CACHE_LIMIT = 5
+
 export const useSessionStore = defineStore(StoreId.Chat, () => {
   const { runtime } = useRuntimeStore()
   const db = runtime.db
@@ -164,9 +167,28 @@ export const useSessionStore = defineStore(StoreId.Chat, () => {
   }
 
   /**
-   * Todo:超过缓存上限时淘汰最久未访问且可淘汰的会话
+   * 淘汰会话缓存
+   * - 超过缓存上限时淘汰最久未访问且可淘汰的会话
+   * - 当前会话、生成中及尚未成功保存的会话不淘汰
    */
-  function trimSessionCache() {}
+  function trimSessionCache() {
+    const ids = Object.keys(sessionCache.value)
+    if (ids.length <= SESSION_CACHE_LIMIT) return
+
+    const removable = ids
+      .filter((id) => activeId.value !== id && !runtime.streaming.has(id) && !runtime.unsavedSessions.has(id) && !runtime.deletingSessions.has(id))
+      .sort((a, b) => (runtime.sessionAccess.get(a) ?? 0) - (runtime.sessionAccess.get(b) ?? 0))
+
+    const evicted = new Set(removable.slice(0, ids.length - SESSION_CACHE_LIMIT))
+
+    if (evicted.size === 0) return
+
+    for (const id of evicted) {
+      runtime.sessionAccess.delete(id)
+    }
+
+    sessionCache.value = Object.fromEntries(Object.entries(sessionCache.value).filter(([id]) => !evicted.has(id)))
+  }
 
   /**
    * 选择会话
