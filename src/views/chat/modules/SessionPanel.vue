@@ -1,5 +1,5 @@
 <!--
-消息
+消息-面板
 -->
 <script setup lang="ts">
 import MessageList from '@/components/MessageList/index.vue'
@@ -20,7 +20,9 @@ defineProps<{
       </n-h6>
     </header>
 
-    <MessageList :session="session" />
+    <div class="session-main">
+      <MessageList :session="session" />
+    </div>
 
     <div class="session-footer">
       <ChatInput />
@@ -49,12 +51,9 @@ defineProps<{
     }
   }
 
-  .message-main {
+  .session-main {
     flex: 1;
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-    overflow-y: auto;
+    overflow: hidden;
   }
 
   .session-footer {
