@@ -7,6 +7,7 @@ import type { AssistantMessage, Session } from '@/servers/chat/typings.ts'
 defineProps<{
   sessionId: Session['id']
   message: AssistantMessage
+  streaming: boolean
 }>()
 </script>
 
@@ -17,8 +18,20 @@ defineProps<{
     </div>
 
     <div class="actions">
-      <n-button text size="tiny">复制</n-button>
-      <n-button text size="tiny">重新生成</n-button>
+      <n-button text size="tiny" title="复制">
+        <template #icon>
+          <n-icon>
+            <SvgIcon icon="i-mdi:content-copy" />
+          </n-icon>
+        </template>
+      </n-button>
+      <n-button text size="tiny" title="重新生成">
+        <template #icon>
+          <n-icon>
+            <SvgIcon icon="i-mdi:reload" />
+          </n-icon>
+        </template>
+      </n-button>
     </div>
   </div>
 </template>
@@ -29,14 +42,16 @@ defineProps<{
   flex-flow: column;
   gap: 8px;
 
+  &:hover {
+    .actions {
+      opacity: 1;
+    }
+  }
+
   .actions {
     display: flex;
     gap: 12px;
-    opacity: 0.7;
-
-    &:hover {
-      opacity: 1;
-    }
+    opacity: 0;
   }
 }
 </style>

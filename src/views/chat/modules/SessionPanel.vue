@@ -2,6 +2,7 @@
 消息-面板
 -->
 <script setup lang="ts">
+import { useStreamStore } from '@/stores/modules/stream.ts'
 import MessageList from '@/components/MessageList/index.vue'
 import ChatInput from '@/components/ChatInput/index.vue'
 import type { Session } from '@/servers/chat/typings.ts'
@@ -10,6 +11,8 @@ defineProps<{
   // 会话
   session: Session
 }>()
+
+const streamStore = useStreamStore()
 </script>
 
 <template>
@@ -21,7 +24,7 @@ defineProps<{
     </header>
 
     <div class="session-main">
-      <MessageList :session="session" />
+      <MessageList :session="session" :streaming="streamStore.isStreaming(session.id)" />
     </div>
 
     <div class="session-footer">

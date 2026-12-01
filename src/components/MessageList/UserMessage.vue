@@ -16,8 +16,20 @@ defineProps<{
       <p>{{ message.content }}</p>
     </div>
     <div class="actions">
-      <n-button text size="tiny">复制</n-button>
-      <n-button text size="tiny">编辑消息</n-button>
+      <n-button text size="tiny" title="复制">
+        <template #icon>
+          <n-icon>
+            <SvgIcon icon="i-mdi:content-copy" />
+          </n-icon>
+        </template>
+      </n-button>
+      <n-button text size="tiny" title="编辑消息">
+        <template #icon>
+          <n-icon>
+            <SvgIcon icon="i-tabler:pencil-minus" />
+          </n-icon>
+        </template>
+      </n-button>
     </div>
   </div>
 </template>
@@ -28,6 +40,12 @@ defineProps<{
   flex-flow: column;
   gap: 4px;
   align-items: flex-end;
+
+  &:hover {
+    .actions {
+      opacity: 1;
+    }
+  }
 
   .bubble {
     background-color: var(--alias-interactive-bg-hover);
@@ -44,11 +62,7 @@ defineProps<{
   .actions {
     display: flex;
     gap: 12px;
-    opacity: 0.7;
-
-    &:hover {
-      opacity: 1;
-    }
+    opacity: 0;
   }
 }
 </style>
