@@ -12,7 +12,7 @@ export const STOP_REASON = {
   ToolUse: 'tool_use',
   // 拒绝
   Refusal: 'refusal',
-}
+} as const
 
 // 服务端工具调用块-类型
 export const SERVER_TOOL_BLOCK_TYPE = {
@@ -24,10 +24,56 @@ export const SERVER_TOOL_BLOCK_TYPE = {
   WebFetchToolResult: 'web_fetch_tool_result',
 } as const
 
-// 正文引用：服务端把模型的引用标记还原为来源，挂在对应文本块上
-export type TextCitation = {
+// 服务端识别调用所属联网能力用的 kind，区分文字搜索、图搜及边想边搜
+export const SERVER_TOOL_KIND = {
+  Search: 'search',
+  DeepSearch: 'deep_search',
+  ReadLink: 'read_link',
+  ImageSearch: 'image_search',
+  DeepImageSearch: 'deep_image_search',
+} as const
+
+export type ServerToolKind = (typeof SERVER_TOOL_KIND)[keyof typeof SERVER_TOOL_KIND]
+
+// Web 工具结果块 `content` 类型
+export const WEB_TOOL_RESULT_BLOCK_CONTENT_TYPE = {
+  // WebSearch 结果类型
+  WebSearchResult: 'web_search_result',
+  // WebSearch具错误类型
+  WebSearchToolResultError: 'web_search_tool_result_error',
+  // WebFetch 结果类型
+  WebFetchResult: 'web_fetch_result',
+  // WebFetch 错误类型
+  WebFetchToolResultError: 'web_fetch_tool_result_error',
+} as const
+
+// 服务端工具调用输入-类型
+export const SERVER_TOOL_INPUT_ACTION = {
+  Search: 'search',
+  OpenPage: 'open_page',
+  FindInPage: 'find_in_page',
+  ReadLink: 'read_link',
+} as const
+
+/**
+ * 服务端工具调用输入
+ * - server_tool_use 的四种动作
+ * - input 结构由 action 决定
+ */
+export type ServerToolInput =
+  | { action: typeof SERVER_TOOL_INPUT_ACTION.Search; query?: string; queries: string[] }
+  | { action: typeof SERVER_TOOL_INPUT_ACTION.OpenPage; url: string }
+  // 找不到关联页面时 url 为空串
+  | { action: typeof SERVER_TOOL_INPUT_ACTION.FindInPage; url: string; pattern: string }
+  | { action: typeof SERVER_TOOL_INPUT_ACTION.ReadLink; url: string }
+
+/**
+ * 正文引用
+ * - 服务端把模型的引用标记还原为来源，挂在对应文本块上
+ */
+export class TextCitation {
   // 固定为 'web_search_result_location'
-  type: 'web_search_result_location'
+  readonly type = 'web_search_result_location'
   // 来源页面地址
   url: string
   // 查不到标题时为 null
@@ -36,30 +82,28 @@ export type TextCitation = {
   cited_text: string
   // 恒为空串
   readonly encrypted_index: string
+
+  constructor(_: TextCitation) {
+    const { url, title, cited_text, encrypted_index } = { ..._ }
+    this.url = url
+    this.title = title
+    this.cited_text = cited_text
+    this.encrypted_index = encrypted_index
+  }
+
+  static from<T extends TextCitation>(list: Array<T>) {
+    if (!list?.length) return []
+    return list.map((_) => new this(_))
+  }
 }
-
-/**
- * 服务端工具调用输入
- * - server_tool_use 的四种动作
- * - input 结构由 action 决定
- */
-export type ServerToolInput =
-  | { action: 'search'; query?: string; queries: string[] }
-  | { action: 'open_page'; url: string }
-  // 找不到关联页面时 url 为空串
-  | { action: 'find_in_page'; url: string; pattern: string }
-  | { action: 'read_link'; url: string }
-
-// 服务端识别调用所属联网能力用的 kind，区分文字搜索、图搜及边想边搜
-export type ServerToolKind = 'search' | 'deep_search' | 'read_link' | 'image_search' | 'deep_image_search'
 
 /**
  * 服务端工具调用块
  * - 原子下发，content_block_start 即携带完整 input
  */
-export type ServerToolUseBlock = {
+export class ServerToolUseBlock {
   // 固定为 'server_tool_use'
-  type: typeof SERVER_TOOL_BLOCK_TYPE.ServerToolUse
+  readonly type: 'server_tool_use' = SERVER_TOOL_BLOCK_TYPE.ServerToolUse
   // srvtoolu_{s|ds|rl|is|dis}_{序号}_{32 位 hex}
   id: string
   // 文字搜索与图搜均为 deepseek_web_search；read_link 为 deepseek_read_url */
@@ -70,12 +114,23 @@ export type ServerToolUseBlock = {
   caller: { type: 'direct' }
   // 搜索能力细分，用于展示与合并
   kind: ServerToolKind
+
+  constructor(_: ServerToolUseBlock) {
+    const { id, name, input, caller, kind } = { ..._ }
+    this.id = id
+    this.name = name
+    this.input = input
+    this.caller = caller
+    this.kind = kind
+  }
 }
 
-// WebSearch 结果
-export type WebSearchResult = {
+/**
+ * WebSearch 结果
+ */
+export class WebSearchResult {
   // 固定为 'web_search_result'
-  type: 'web_search_result'
+  readonly type: 'web_search_result' = WEB_TOOL_RESULT_BLOCK_CONTENT_TYPE.WebSearchResult
   // 结果标题
   title: string
   // 结果页面地址
@@ -92,32 +147,55 @@ export type WebSearchResult = {
   encrypted_content: string
   // 发布时间（RFC 3339 UTC 时间）
   page_age: string | null
+
+  constructor(_: WebSearchResult) {
+    const { title, url, image_url, snippet, site_icon, site_name, encrypted_content, page_age } = { ..._ }
+    this.title = title
+    this.url = url
+    this.image_url = image_url
+    this.snippet = snippet
+    this.site_icon = site_icon
+    this.site_name = site_name
+    this.encrypted_content = encrypted_content
+    this.page_age = page_age
+  }
 }
 
 // WebSearch 工具错误
 export type WebSearchToolResultError = {
   // 固定为 'web_search_tool_result_error'
-  type: 'web_search_tool_result_error'
+  type: typeof WEB_TOOL_RESULT_BLOCK_CONTENT_TYPE.WebSearchToolResultError
   // 错误码，当前只有 'unavailable'
   error_code: 'unavailable'
 }
 
-// WebSearch 工具结果
-export type WebSearchToolResultBlock = {
+/**
+ * WebSearch 工具结果
+ */
+export class WebSearchToolResultBlock {
   // 固定为 'web_search_tool_result'
-  type: typeof SERVER_TOOL_BLOCK_TYPE.WebSearchToolResult
+  readonly type: 'web_search_tool_result' = SERVER_TOOL_BLOCK_TYPE.WebSearchToolResult
   /// 对应的 server_tool_use id
   tool_use_id: string
   // 成功且无可见结果时为 []；失败时为只含一个错误项的数组
   content: (WebSearchResult | WebSearchToolResultError)[]
   // 搜索能力
   kind: 'search' | 'deep_search' | 'image_search' | 'deep_image_search'
+
+  constructor(_: WebSearchToolResultBlock) {
+    const { tool_use_id, content, kind } = { ..._ }
+    this.tool_use_id = tool_use_id
+    this.content = content
+    this.kind = kind
+  }
 }
 
-// WebFetch 结果
-export type WebFetchResult = {
+/**
+ * WebFetch 结果
+ */
+export class WebFetchResult {
   // 固定为 'web_fetch_result'
-  type: 'web_fetch_result'
+  readonly type: 'web_fetch_result' = WEB_TOOL_RESULT_BLOCK_CONTENT_TYPE.WebFetchResult
   // 实际抓取的页面地址
   url: string
   // 抓取到的文档
@@ -129,22 +207,29 @@ export type WebFetchResult = {
     // 页面标题，取不到时为 null
     title: string | null
   }
-  // 阅读链接发布时间（RFC 3339 UTC 时间）
+  // 阅读链接发布时间（RFC 3339 ISO 时间格式）
   published_at: string | null
+
+  constructor(_: WebFetchResult) {
+    const { url, content, published_at } = { ..._ }
+    this.url = url
+    this.content = content
+    this.published_at = published_at
+  }
 }
 
 // WebFetch 工具错误
 export type WebFetchToolResultError = {
   // 固定为 'web_fetch_tool_result_error'
-  type: 'web_fetch_tool_result_error'
+  type: typeof WEB_TOOL_RESULT_BLOCK_CONTENT_TYPE.WebFetchToolResultError
   // 'url_not_accessible' 抓取失败；'url_not_allowed' 被拦截；'unavailable' 服务异常或未完成就结束
   error_code: 'url_not_accessible' | 'url_not_allowed' | 'unavailable'
 }
 
 // WebFetch 工具结果
-export type WebFetchToolResultBlock = {
+export class WebFetchToolResultBlock {
   // 固定为 'web_fetch_tool_result'
-  type: typeof SERVER_TOOL_BLOCK_TYPE.WebFetchToolResult
+  readonly type: 'web_fetch_tool_result' = SERVER_TOOL_BLOCK_TYPE.WebFetchToolResult
   // 对应的 `server_tool_use` id
   tool_use_id: string
   // 抓取结果或错误
@@ -153,6 +238,14 @@ export type WebFetchToolResultBlock = {
   kind: 'read_link' | 'deep_search'
   // 仅 read_link 成功时返回的加密页面，多轮请求原样回传；失败及 deep_search 不返回
   signature?: string
+
+  constructor(_: WebFetchToolResultBlock) {
+    const { tool_use_id, content, kind, signature } = { ..._ }
+    this.tool_use_id = tool_use_id
+    this.content = content
+    this.kind = kind
+    this.signature = signature
+  }
 }
 
 // 服务端工具调用块

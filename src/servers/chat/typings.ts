@@ -2,7 +2,8 @@
  * Chat Typing
  * */
 import type { TranslationMessage } from '@/i18n'
-import type { ChatModel, ServerToolBlock, TextCitation, StopReason, StopDetails, MessageUsage, ApiErrorKind } from '../api/typings.ts'
+import type { ChatModel, ServerToolBlock, StopReason, StopDetails, MessageUsage, ApiErrorKind } from '../api/typings.ts'
+import { TextCitation } from '../api/typings.ts'
 import { SERVER_TOOL_BLOCK_TYPE } from '../api/typings.ts'
 
 // 消息角色
@@ -79,9 +80,9 @@ export type UserMessage = MessageBranch & {
  * - 签名随 signature_delta 到达
  * - 历史轮次的思考服务端会丢弃，不回传
  */
-export type ThinkingPart = {
+export class ThinkingPart {
   // 块类型
-  type: typeof REPLY_BLOCK_TYPE.Thinking
+  readonly type: 'thinking' = REPLY_BLOCK_TYPE.Thinking
   // 思考正文
   thinking: string
   // 思考签名，回传历史时必需
@@ -92,18 +93,41 @@ export type ThinkingPart = {
   endedAt?: number
   // 仅有耗时、没有事件时间时保存秒数
   elapsedSeconds?: number
+
+  constructor(_: ThinkingPart) {
+    const { thinking, signature, startedAt, endedAt, elapsedSeconds } = { ..._ }
+    this.thinking = thinking
+    this.signature = signature
+    this.startedAt = startedAt
+    this.endedAt = endedAt
+    this.elapsedSeconds = elapsedSeconds
+  }
+
+  static from<T extends ThinkingPart>(list: Array<T>) {
+    if (!list?.length) return []
+    return list.map((_) => new this(_))
+  }
 }
 
-// 文本块：text_delta 累积，citations_delta 追加引用
-export type TextPart = {
+/**
+ * 文本块：text_delta 累积，citations_delta 追加引用
+ */
+export class TextPart {
   // 块类型
-  type: typeof REPLY_BLOCK_TYPE.Text
+  readonly type: 'text' = REPLY_BLOCK_TYPE.Text
   // 正文
   text: string
   // 正文引用
   citations?: TextCitation[]
   // 服务端提示文案，仅用于展示，不作为模型回答参与上下文或续写。
   isTemplate?: boolean
+
+  constructor(_: TextPart) {
+    const { text, citations, isTemplate } = { ..._ }
+    this.text = text
+    this.citations = citations && TextCitation.from(citations)
+    this.isTemplate = isTemplate
+  }
 }
 
 // 回复状态

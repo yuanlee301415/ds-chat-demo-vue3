@@ -14,6 +14,7 @@ dist-ssr
 coverage
 *.local
 /Todo
+/mock
 /server/db.json5
 
 # Editor directories and files
