@@ -3,18 +3,24 @@
 -->
 <script setup lang="ts">
 import type { AssistantMessage, Session } from '@/servers/chat/typings.ts'
+import { useReplyView } from '@/components/MessageList/useReplyView.ts'
 
-defineProps<{
+const props = defineProps<{
   sessionId: Session['id']
   message: AssistantMessage
   streaming: boolean
 }>()
+
+const view = useReplyView(
+  () => props.message,
+  () => props.streaming,
+)
 </script>
 
 <template>
   <div class="message-assistant">
     <div class="markdown-content">
-      {{ message.blocks[0]?.text }}
+      <pre>{{ view.answer?.text }}</pre>
     </div>
 
     <div class="actions">
